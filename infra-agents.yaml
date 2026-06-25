@@ -1,0 +1,26 @@
+# Infra Agents app manifest.
+# The platform reads this file from your repo on developer push to build the env-variable
+# request, then wires each entry into the Container/Function App:
+#   class: config -> plain value goes straight into the app's env[]
+#   class: secret -> the value is set in Key Vault out-of-band; the app gets a KV reference
+#                    (NEVER put real secret values in this file / repo)
+
+compute: container          # container | function
+port: 8000                  # ingress target port (container apps)
+
+env:
+  - name: GREETING
+    class: config
+    value: "Hello"
+
+  - name: APP_ENV
+    class: config
+    value: "prod"
+
+  - name: SECRET_MESSAGE
+    class: secret
+    secret_name: hello-secret-message    # set in kv-platformgen-dev-wus by the wire step
+
+  - name: DB_PASSWORD
+    class: secret
+    secret_name: api-db-password         # reuses an existing referenced secret name
